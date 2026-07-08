@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------
+   K.M.U FITNESS — design tokens
+   Strictly monochrome: ink / paper / steel / smoke. No hue, ever.
+   ------------------------------------------------------------------- */
+@theme inline {
+  --color-ink: #0a0a0a;
+  --color-ink-2: #131312;
+  --color-paper: #f4f3f0;
+  --color-paper-2: #e8e6e1;
+  --color-steel: #8c8c86;
+  --color-line: rgba(244, 243, 240, 0.14);
+  --color-line-dark: rgba(10, 10, 10, 0.12);
+
+  --font-display: var(--font-shoulders);
+  --font-serif: var(--font-instrument);
+  --font-body: var(--font-manrope);
+  --font-mono: var(--font-mono-utility);
+}
+
+html {
+  /* Lenis owns smooth scrolling — native smooth-behavior would conflict */
+  scroll-behavior: auto;
+  cursor: none;
+}
+
+/* Restore pointer on interactive elements for accessibility / touch */
+a, button, [role="button"], input, label, select, textarea {
+  cursor: none;
+}
+
+@media (pointer: coarse) {
+  /* Touch devices: revert to native cursor entirely */
+  html, a, button, [role="button"], input, label, select, textarea {
+    cursor: auto;
+  }
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-steel);
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  color: var(--color-steel);
+}
+
+.hairline {
+  border-color: var(--color-line);
+}
+
+.grain {
+  position: relative;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Custom cursor ──────────────────────────────────────────────────────── */
+/*
+ * mix-blend-mode: difference with pure #ffffff = automatic inversion:
+ *   Over ink  (#0a0a0a):  |255 - 10|  = 245  → near-white ✓
+ *   Over paper (#f4f3f0): |255 - 244| = 11   → near-black ✓
+ *   Over any grey:        always contrasting  ✓
+ *
+ * Requirements: cursor must be PURE #ffffff (not off-white).
+ * No box-shadow — it fights the blend calculation and creates haloes.
+ */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  /* JS sets left/top for movement — transform is ONLY for centering + scale */
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.25s ease, opacity 0.3s ease;
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  mix-blend-mode: difference;
+}
+
